@@ -1,55 +1,148 @@
 import tkinter as tk
 
-window = tk.Tk()
-window.title("Tela 04")
-window.geometry("1920x1080")
-window.config(bg="white")
 
-menu_topo = tk.PhotoImage(master=window, file='Menu - Top.png')
+def criar_tela_consultas(parent, on_voltar=None, on_editar=None):
+    frame = tk.Frame(parent, bg="white")
 
-menu_label = tk.Label(window, image=menu_topo, bg='white')
-menu_label.place(relx=0.3, rely=0.1, anchor='e')
+    # Mantém referências de imagens para não sumirem da memória
+    try:
+        frame.img_logo = tk.PhotoImage(master=frame, file="imagem1.png").subsample(4, 4)
+        tk.Label(frame, image=frame.img_logo, bg="white").place(relx=0.95, rely=0.08, anchor="e")
+    except tk.TclError:
+        pass
 
-logo_topo = tk.PhotoImage(master=window, file='imagem1.png')
+    # --- Topo: Avatar + "BEM VINDO JUAN" + Sino ---
+    topo = tk.Frame(frame, bg="white")
+    topo.place(relx=0.08, rely=0.08, anchor="w")
 
-logo_topo_reduzida = logo_topo.subsample(4,4)
+    tk.Label(
+        topo,
+        text="👤",
+        font=("Arial", 22),
+        fg="#2a8fc4",
+        bg="#e6f4fb",
+        width=2,
+        height=1,
+    ).pack(side="left", padx=(0, 10))
 
-logo_label = tk.Label(window, image=logo_topo_reduzida)
-logo_label.place(relx=0.97, rely=0.10, anchor="e")
+    tk.Label(
+        topo,
+        text="BEM VINDO JUAN",
+        font=("Arial", 9, "bold"),
+        fg="#2a8fc4",
+        bg="#d9effa",
+        padx=14,
+        pady=6,
+    ).pack(side="left", padx=(0, 14))
 
-menu_voltar = tk.PhotoImage(master=window, file='Back.png')
+    tk.Label(
+        topo,
+        text="🔔",
+        font=("Arial", 16),
+        fg="#2a8fc4",
+        bg="white",
+    ).pack(side="left")
 
-voltar_label = tk.Label(window, image=menu_voltar, bg='white')
-voltar_label.place(relx=0.18, rely=0.2, anchor='e')
+    # --- Linha do botão Voltar + Título CONSULTAS ---
+    tk.Button(
+        frame,
+        text="←  Voltar",
+        font=("Arial", 11),
+        fg="#2a8fc4",
+        bg="white",
+        activebackground="white",
+        activeforeground="#1b6b94",
+        bd=0,
+        cursor="hand2",
+        command=on_voltar,
+    ).place(relx=0.14, rely=0.20, anchor="w")
 
-texto_label = tk.Label(
-    window,
-    text="EDITAR CONSULTA",
-    font=("Arial", 20, "bold"),
-    fg="#2a8fc4",
-    bg="white"
-)
-texto_label.place(relx=0.5, rely=0.2, anchor='center')
+    tk.Label(
+        frame,
+        text="CONSULTAS",
+        font=("Arial", 18, "bold"),
+        fg="#2a8fc4",
+        bg="white",
+    ).place(relx=0.5, rely=0.20, anchor="center")
 
-botao1 = tk.Button(window, text="João Silva", font=("Arial", 11), fg="gray", bg="white", bd=0,)
-botao1.place(relx=0.50, rely=0.30, anchor="center", width=560, height=60)
+    # --- Tabela ---
+    tabela = tk.Frame(frame, bg="white")
+    tabela.place(relx=0.5, rely=0.53, anchor="center", relwidth=0.78)
 
-botao_menor = tk.Button(window, text="12/09", font=("Arial", 11), fg="gray", bg="white", bd=0,)
-botao_menor.place(relx=0.7, rely=0.30, anchor="center", width=190, height=60)
+    colunas = ["Paciente", "Médico", "Data", "Local", "Ações"]
+    for col, titulo in enumerate(colunas):
+        tabela.grid_columnconfigure(col, weight=1)
+        tk.Label(
+            tabela,
+            text=titulo,
+            font=("Arial", 11, "bold"),
+            fg="#2a8fc4",
+            bg="white",
+            pady=12,
+        ).grid(row=0, column=col, sticky="nsew")
 
-botao2 = tk.Button(window, text="83145 Maggie Plaza Suite 204 - Lawton, IA / 71846", font=("Arial", 11), fg="gray", bg="white", bd=0,)
-botao2.place(relx=0.55, rely=0.37, anchor="center", width=760, height=60)
+    # Linha divisória abaixo do cabeçalho
+    tk.Frame(tabela, bg="#e6eef2", height=1).grid(
+        row=1, column=0, columnspan=len(colunas), sticky="ew"
+    )
 
-botao3 = tk.Button(window, text="Jejum de 12 horas ", font=("Arial", 11), fg="gray", bg="white", bd=0,)
-botao3.place(relx=0.55, rely=0.45, anchor="center", width=760, height=60)
+    # 8 linhas de dados (com fundo alternado sutil)
+    for idx in range(8):
+        linha_bg = "#f4f9fc" if idx % 2 == 1 else "white"
+        row_num = idx + 2
 
-botao4 = tk.Button(window, text="Dr. Carlos Santos", font=("Arial", 11), fg="gray", bg="white", bd=0,)
-botao4.place(relx=0.55, rely=0.53, anchor="center", width=760, height=60)
+        for col, nome_col in enumerate(colunas):
+            if nome_col == "Ações":
+                tk.Button(
+                    tabela,
+                    text="Editar",
+                    font=("Arial", 10),
+                    fg="#2a8fc4",
+                    bg=linha_bg,
+                    activebackground=linha_bg,
+                    activeforeground="#1b6b94",
+                    bd=0,
+                    cursor="hand2",
+                    pady=10,
+                    command=on_editar,
+                ).grid(row=row_num, column=col, sticky="nsew")
+            else:
+                tk.Label(
+                    tabela,
+                    text="Lorem",
+                    font=("Arial", 10),
+                    fg="#2a8fc4",
+                    bg=linha_bg,
+                    pady=10,
+                ).grid(row=row_num, column=col, sticky="nsew")
 
-botao5 = tk.Button(window, text="Anexo", font=("Arial", 11), fg="gray", bg="white", bd=0,)
-botao5.place(relx=0.55, rely=0.60, anchor="center", width=760, height=60)
+    # --- Paginação (1 2 3 4 5 6) ---
+    paginacao = tk.Frame(frame, bg="white")
+    paginacao.place(relx=0.5, rely=0.88, anchor="center")
 
-botao6 = tk.Button(window, text="EDITAR", font=("Arial", 11,"bold"), fg="gray", bg="white", bd=0,)
-botao6.place(relx=0.55, rely=0.70, anchor="center", width=760, height=60)
+    pagina_atual = 2
+    for p in range(1, 7):
+        ativa = (p == pagina_atual)
+        tk.Label(
+            paginacao,
+            text=str(p),
+            font=("Arial", 10, "bold" if ativa else "normal"),
+            fg="white" if ativa else "#2a8fc4",
+            bg="#2a8fc4" if ativa else "white",
+            padx=7,
+            pady=3,
+        ).pack(side="left", padx=4)
 
-window.mainloop()
+    return frame
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    root.title("Consultas")
+    root.geometry("1280x720")
+    root.config(bg="white")
+
+    tela = criar_tela_consultas(root)
+    tela.pack(fill="both", expand=True)
+
+    root.mainloop()
